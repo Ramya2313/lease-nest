@@ -1,21 +1,52 @@
-import db from "../db.js";
-import { sendNotification } from "../utils/notification.js";
+const db = require("../config/db");
 
-export const makePayment = (req, res) => {
-  const { booking_id, tenant_id, amount } = req.body;
+
+// GET ALL PAYMENTS
+exports.getPayments = (req, res) => {
+  db.all("SELECT * FROM payments", [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({
+        error: err.message,
+      });
+    }
+
+    res.json(rows);
+  });
+};
+
+
+// ADD PAYMENT
+exports.addPayment = (req, res) => {
+  const {
+    tenant,
+    property,
+    amount,
+    date,
+    status,
+  } = req.body;
 
   db.run(
-    `INSERT INTO payments (booking_id, tenant_id, amount, status, due_date)
-     VALUES (?, ?, ?, 'Paid', date('now'))`,
-    [booking_id, tenant_id, amount],
-    function () {
-      sendNotification(
-        tenant_id,
-        "Payment Successful",
-        "PAYMENT"
-      );
+    `INSERT INTO payments
+    (tenant, property, amount, date, status)
+    VALUES (?, ?, ?, ?, ?)`,
+    [
+      tenant,
+      property,
+      amount,
+      date,
+      status,
+    ],
+    function (err) {
+      if (err) {
+        return res.status(500).json({
+          error: err.message,
+        });
+      }
 
-      res.json({ message: "Payment completed" });
+      res.json({
+        message: "Payment Added Successfully",
+        id: this.lastID,
+      });
     }
   );
 };

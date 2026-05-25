@@ -15,6 +15,7 @@ exports.register = async (req, res, next) => {
 
     res.status(201).json({ message: 'User registered successfully', userId: user.id });
   } catch (error) { next(error); }
+
 };
 
 exports.login = async (req, res, next) => {
@@ -29,4 +30,13 @@ exports.login = async (req, res, next) => {
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.json({ token, user: { id: user.id, name: user.name, role: user.role } });
   } catch (error) { next(error); }
+  res.json({
+  token,
+  user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role
+  }
+});
 };

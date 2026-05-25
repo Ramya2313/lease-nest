@@ -10,6 +10,7 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
 const rentalRoutes = require("./routes/rentalRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 // DB INIT
 const initTables = require("./models/initTables");
@@ -50,6 +51,7 @@ app.use("/api/payments", paymentRoutes(db));
 app.use("/api/admin", adminRoutes(db));
 app.use("/api/maintenance", maintenanceRoutes(db));
 app.use("/api/rentals", rentalRoutes(db));
+app.use("/api/auth", authRoutes);
 // ================= SAMPLE DATA =================
 db.get("SELECT COUNT(*) AS count FROM properties", (err, row) => {
   if (!err && row.count === 0) {

@@ -1,68 +1,150 @@
-import { useEffect, useState } from "react";
-import { getBookings, updateBookingStatus, deleteBooking } from "../api/booking";
+import { useState } from "react";
 
 export default function Bookings() {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("ALL");
 
-  const loadBookings = async () => {
-    try {
-      setLoading(true);
-      const res = await getBookings();
-      setBookings(res.data);
-    } catch (error) {
-      console.log("Error loading bookings:", error);
-    } finally {
-      setLoading(false);
+  const bookings = [
+    {
+      id: "BKG001",
+      tenant: "John Doe",
+      property: "Green Villa",
+      date: "2026-05-10",
+      status: "Confirmed",
+    },
+    {
+      id: "BKG002",
+      tenant: "Sara Smith",
+      property: "Sunrise Apartments",
+      date: "2026-05-12",
+      status: "Pending",
+    },
+    {
+      id: "BKG003",
+      tenant: "Ravi Kumar",
+      property: "Blue Heights",
+      date: "2026-05-15",
+      status: "Cancelled",
+    },
+    {
+      id: "BKG004",
+      tenant: "Anjali Verma",
+      property: "Lake View Homes",
+      date: "2026-05-18",
+      status: "Confirmed",
+    },
+  ];
+
+  const filteredBookings =
+    filter === "ALL"
+      ? bookings
+      : bookings.filter((b) => b.status === filter);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "Confirmed":
+        return "#2ecc71";
+      case "Pending":
+        return "#f39c12";
+      case "Cancelled":
+        return "#e74c3c";
+      default:
+        return "#7f8c8d";
     }
   };
 
-  useEffect(() => { loadBookings(); }, []);
-
   return (
-    <div style={{ background: "#f4f6f9", minHeight: "100vh", padding: "24px" }}>
-      <h1 style={{ marginBottom: "20px" }}>Bookings Management</h1>
+    <div style={styles.container}>
+      <h2>🏠 Booking Management</h2>
 
-      {loading ? (
-        <p>Loading bookings...</p>
-      ) : (
-        <div style={{ background: "#fff", borderRadius: "10px", padding: "20px", overflowX: "auto" }}>
-          <table width="100%" style={{ borderCollapse: "collapse" }}>
-            <thead style={{ background: "#0A2A5E", color: "white" }}>
-              <tr>
-                <th style={{ padding: "10px" }}>ID</th>
-                <th style={{ padding: "10px" }}>Property ID</th>
-                <th style={{ padding: "10px" }}>Tenant</th>
-                <th style={{ padding: "10px" }}>Start Date</th>
-                <th style={{ padding: "10px" }}>End Date</th>
-                <th style={{ padding: "10px" }}>Status</th>
-                <th style={{ padding: "10px" }}>Actions</th>
+      {/* FILTER BUTTONS */}
+      <div style={styles.filterBox}>
+        {["ALL", "Confirmed", "Pending", "Cancelled"].map((item) => (
+          <button
+            key={item}
+            onClick={() => setFilter(item)}
+            style={{
+              ...styles.filterBtn,
+              background: filter === item ? "#0B2B5B" : "#eee",
+              color: filter === item ? "#fff" : "#000",
+            }}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {/* TABLE */}
+      <div style={styles.tableWrapper}>
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Tenant</th>
+              <th>Property</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredBookings.map((b) => (
+              <tr key={b.id}>
+                <td>{b.id}</td>
+                <td>{b.tenant}</td>
+                <td>{b.property}</td>
+                <td>{b.date}</td>
+                <td>
+                  <span
+                    style={{
+                      padding: "5px 10px",
+                      borderRadius: "5px",
+                      color: "#fff",
+                      background: getStatusColor(b.status),
+                      fontSize: "12px",
+                    }}
+                  >
+                    {b.status}
+                  </span>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {bookings.length === 0 ? (
-                <tr><td colSpan="7" style={{ textAlign: "center", padding: "20px", color: "#999" }}>No bookings found</td></tr>
-              ) : (
-                bookings.map((b) => (
-                  <tr key={b.id} style={{ borderBottom: "1px solid #eee" }}>
-                    <td style={{ padding: "10px" }}>{b.id}</td>
-                    <td style={{ padding: "10px" }}>{b.property_id}</td>
-                    <td style={{ padding: "10px" }}>{b.tenant_name}</td>
-                    <td style={{ padding: "10px" }}>{b.start_date}</td>
-                    <td style={{ padding: "10px" }}>{b.end_date}</td>
-                    <td style={{ padding: "10px", color: b.status === "approved" ? "green" : b.status === "rejected" ? "red" : "orange", fontWeight: "600" }}>{b.status}</td>
-                    <td style={{ padding: "10px" }}>
-                      <button onClick={async () => { await updateBookingStatus(b.id, "approved"); loadBookings(); }} style={{ background: "green", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", marginRight: "5px" }}>Approve</button>
-                      <button onClick={async () => { await updateBookingStatus(b.id, "rejected"); loadBookings(); }} style={{ background: "red", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", marginRight: "5px" }}>Reject</button>
-                      <button onClick={async () => { await deleteBooking(b.id); loadBookings(); }} style={{ background: "#333", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "5px", cursor: "pointer" }}>Delete</button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
+
+/* ========== STYLES ========== */
+
+const styles = {
+  container: {
+    padding: "20px",
+  },
+
+  filterBox: {
+    margin: "15px 0",
+    display: "flex",
+    gap: "10px",
+  },
+
+  filterBtn: {
+    padding: "8px 12px",
+    border: "none",
+    cursor: "pointer",
+    borderRadius: "5px",
+  },
+
+  tableWrapper: {
+    marginTop: "20px",
+    background: "#fff",
+    padding: "10px",
+    borderRadius: "10px",
+    boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+  },
+
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+  },
+};

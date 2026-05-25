@@ -1,83 +1,158 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
 
 export default function Maintenance() {
-  const [issues, setIssues] = useState([]);
-  const [form, setForm] = useState({ property_id: "", tenant_id: "", issue: "" });
+  const [filter, setFilter] = useState("ALL");
 
-  const fetchIssues = async () => {
-    try {
-      const res = await axios.get("http://localhost:5000/api/maintenance");
-      setIssues(res.data || []);
-    } catch (err) { console.log(err); }
-  };
+  const requests = [
+    {
+      id: "MNT001",
+      tenant: "John Doe",
+      property: "Green Villa",
+      issue: "Leaking tap in kitchen",
+      date: "2026-05-10",
+      status: "Pending",
+    },
+    {
+      id: "MNT002",
+      tenant: "Sara Smith",
+      property: "Sunrise Apartments",
+      issue: "AC not working",
+      date: "2026-05-12",
+      status: "In Progress",
+    },
+    {
+      id: "MNT003",
+      tenant: "Ravi Kumar",
+      property: "Blue Heights",
+      issue: "Broken window",
+      date: "2026-05-14",
+      status: "Resolved",
+    },
+  ];
 
-  useEffect(() => { fetchIssues(); }, []);
+  const filteredRequests =
+    filter === "ALL"
+      ? requests
+      : requests.filter((r) => r.status === filter);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await axios.post("http://localhost:5000/api/maintenance/request", form);
-      alert("Request Created");
-      setForm({ property_id: "", tenant_id: "", issue: "" });
-      fetchIssues();
-    } catch (err) { alert("Error creating request"); }
-  };
-
-  const updateStatus = async (id, status) => {
-    try {
-      await axios.put(`http://localhost:5000/api/maintenance/update/${id}`, { status });
-      fetchIssues();
-    } catch (err) { console.log(err); }
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "Resolved":
+        return "#2ecc71";
+      case "In Progress":
+        return "#f39c12";
+      case "Pending":
+        return "#e74c3c";
+      default:
+        return "#7f8c8d";
+    }
   };
 
   return (
-    <div style={{ background: "#f4f6f9", minHeight: "100vh", padding: "24px" }}>
-      <h1>🏠 Maintenance Dashboard</h1>
+    <div style={styles.container}>
+      <h2>🛠 Maintenance Requests</h2>
 
-      <div style={{ background: "#fff", padding: "20px", borderRadius: "10px", marginTop: "20px" }}>
-        <h3>Create Maintenance Request</h3>
-        <form onSubmit={handleSubmit}>
-          <input placeholder="Property ID" value={form.property_id} onChange={(e) => setForm({ ...form, property_id: e.target.value })} style={inputStyle} />
-          <input placeholder="Tenant ID" value={form.tenant_id} onChange={(e) => setForm({ ...form, tenant_id: e.target.value })} style={inputStyle} />
-          <input placeholder="Issue" value={form.issue} onChange={(e) => setForm({ ...form, issue: e.target.value })} style={inputStyle} />
-          <button style={btnStyle}>Submit Request</button>
-        </form>
+      {/* FILTER BUTTONS */}
+      <div style={styles.filterBox}>
+        {["ALL", "Pending", "In Progress", "Resolved"].map((item) => (
+          <button
+            key={item}
+            onClick={() => setFilter(item)}
+            style={{
+              ...styles.filterBtn,
+              background: filter === item ? "#0B2B5B" : "#eee",
+              color: filter === item ? "#fff" : "#000",
+            }}
+          >
+            {item}
+          </button>
+        ))}
       </div>
 
-      <div style={{ background: "#fff", padding: "20px", borderRadius: "10px", marginTop: "20px" }}>
-        <h3>All Maintenance Requests</h3>
-        <table width="100%" style={{ borderCollapse: "collapse", marginTop: "10px" }}>
-          <thead style={{ background: "#0A2A5E", color: "white" }}>
-            <tr>
-              <th style={{ padding: "10px" }}>ID</th>
-              <th style={{ padding: "10px" }}>Property</th>
-              <th style={{ padding: "10px" }}>Tenant</th>
-              <th style={{ padding: "10px" }}>Issue</th>
-              <th style={{ padding: "10px" }}>Status</th>
-              <th style={{ padding: "10px" }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {issues.map((item) => (
-              <tr key={item.id} style={{ borderBottom: "1px solid #eee" }}>
-                <td style={{ padding: "10px" }}>{item.id}</td>
-                <td style={{ padding: "10px" }}>{item.property_id}</td>
-                <td style={{ padding: "10px" }}>{item.tenant_id}</td>
-                <td style={{ padding: "10px" }}>{item.issue}</td>
-                <td style={{ padding: "10px", color: item.status === "Resolved" ? "green" : item.status === "In Progress" ? "orange" : "red" }}>{item.status}</td>
-                <td style={{ padding: "10px" }}>
-                  <button onClick={() => updateStatus(item.id, "In Progress")} style={{ background: "orange", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", marginRight: "5px" }}>Progress</button>
-                  <button onClick={() => updateStatus(item.id, "Resolved")} style={{ background: "green", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "5px", cursor: "pointer" }}>Resolve</button>
-                </td>
+      {/* TABLE OR EMPTY STATE */}
+      <div style={styles.tableWrapper}>
+        {filteredRequests.length === 0 ? (
+          <p style={styles.emptyText}>No maintenance requests found</p>
+        ) : (
+          <table style={styles.table}>
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Tenant</th>
+                <th>Property</th>
+                <th>Issue</th>
+                <th>Date</th>
+                <th>Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {filteredRequests.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.id}</td>
+                  <td>{r.tenant}</td>
+                  <td>{r.property}</td>
+                  <td>{r.issue}</td>
+                  <td>{r.date}</td>
+                  <td>
+                    <span
+                      style={{
+                        padding: "5px 10px",
+                        borderRadius: "6px",
+                        color: "#fff",
+                        background: getStatusColor(r.status),
+                        fontSize: "12px",
+                      }}
+                    >
+                      {r.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
 }
 
-const inputStyle = { display: "block", width: "300px", padding: "10px", margin: "10px 0", border: "1px solid #ccc", borderRadius: "5px" };
-const btnStyle = { padding: "10px 15px", background: "#581c87", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" };
+/* ========== STYLES ========== */
+
+const styles = {
+  container: {
+    padding: "20px",
+  },
+
+  filterBox: {
+    margin: "15px 0",
+    display: "flex",
+    gap: "10px",
+  },
+
+  filterBtn: {
+    padding: "8px 12px",
+    border: "none",
+    cursor: "pointer",
+    borderRadius: "5px",
+  },
+
+  tableWrapper: {
+    marginTop: "20px",
+    background: "#fff",
+    padding: "15px",
+    borderRadius: "10px",
+    boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+  },
+
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+  },
+
+  emptyText: {
+    textAlign: "center",
+    padding: "20px",
+    color: "#888",
+  },
+};

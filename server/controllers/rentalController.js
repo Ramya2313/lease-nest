@@ -1,31 +1,52 @@
-const { RentalRequest, Property, Notification } = require('../models');
+const db = require("../config/db");
 
-exports.createRequest = async (req, res, next) => {
-  try {
-    const { propertyId } = req.body;
-    const property = await Property.findByPk(propertyId);
-    if (!property || property.status !== 'available') return res.status(400).json({ error: 'Property not available.' });
 
-    const request = await RentalRequest.create({ propertyId, tenantId: req.user.id });
-    
-    await Notification.create({ userId: property.ownerId, message: `New application received for your property: ${property.title}` });
-    res.status(201).json(request);
-  } catch (error) { next(error); }
-};
-
-exports.updateRequestStatus = async (req, res, next) => {
-  try {
-    const { status } = req.body;
-    const request = await RentalRequest.findByPk(req.params.id, { include: [Property] });
-    if (!request) return res.status(404).json({ error: 'Request not found' });
-
-    if (request.Property.ownerId !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Unauthorized' });
+// GET ALL RENTALS
+exports.getRentals = (req, res) => {
+  db.all("SELECT * FROM bookings", [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({
+        error: err.message,
+      });
     }
 
-    await request.update({ status });
-    await Notification.create({ userId: request.tenantId, message: `Your application status for property ID ${request.propertyId} was updated to ${status}.` });
+    res.json(rows);
+  });
+};
 
-    res.json(request);
-  } catch (error) { next(error); }
+
+// ADD RENTAL
+exports.addRental = (req, res) => {
+  const {
+    property_id,
+    tenant_name,
+    start_date,
+    end_date,
+    status,
+  } = req.body;
+
+  db.run(
+    `INSERT INTO bookings
+    (property_id, tenant_name, start_date, end_date, status)
+    VALUES (?, ?, ?, ?, ?)`,
+    [
+      property_id,
+      tenant_name,
+      start_date,
+      end_date,
+      status || "pending",
+    ],
+    function (err) {
+      if (err) {
+        return res.status(500).json({
+          error: err.message,
+        });
+      }
+
+      res.json({
+        message: "Rental Added Successfully",
+        id: this.lastID,
+      });
+    }
+  );
 };

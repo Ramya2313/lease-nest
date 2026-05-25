@@ -1,15 +1,16 @@
-import express from "express";
-import {
-  getNotifications,
-  markAsRead
-} from "../controllers/notificationController.js";
+const express = require("express");
 
 const router = express.Router();
 
-// Get notifications
-router.get("/:user_id", getNotifications);
+const notificationController = require("../controllers/notificationController");
 
-// Mark as read
-router.put("/read/:id", markAsRead);
 
-export default router;
+// GET NOTIFICATIONS
+router.get("/", notificationController.getNotifications);
+
+
+// ADD NOTIFICATION
+router.post("/", notificationController.addNotification);
+
+
+module.exports = router;

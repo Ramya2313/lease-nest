@@ -1,18 +1,56 @@
-const { User } = require('../models');
+const db = require("../config/db");
 
-exports.listUsers = async (req, res, next) => {
-  try {
-    const users = await User.findAll({ attributes: { exclude: ['password'] } });
-    res.json(users);
-  } catch (error) { next(error); }
+
+// GET ALL USERS
+const getUsers = (req, res) => {
+  db.all("SELECT * FROM users", [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({
+        error: err.message,
+      });
+    }
+
+    res.json(rows);
+  });
 };
 
-exports.updateRole = async (req, res, next) => {
-  try {
-    const user = await User.findByPk(req.params.id);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    
-    await user.update({ role: req.body.role });
-    res.json({ message: 'Role updated contextually', user });
-  } catch (error) { next(error); }
+
+// ADD USER
+const addUser = (req, res) => {
+  const {
+    name,
+    email,
+    password,
+    role,
+  } = req.body;
+
+  db.run(
+    `INSERT INTO users
+    (name, email, password, role)
+    VALUES (?, ?, ?, ?)`,
+    [
+      name,
+      email,
+      password,
+      role || "tenant",
+    ],
+    function (err) {
+      if (err) {
+        return res.status(500).json({
+          error: err.message,
+        });
+      }
+
+      res.json({
+        message: "User Added Successfully",
+        id: this.lastID,
+      });
+    }
+  );
+};
+
+
+module.exports = {
+  getUsers,
+  addUser,
 };

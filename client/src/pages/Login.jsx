@@ -5,8 +5,8 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    email: "masangariramya@gmail.com",
-    password: "Ramya@123",
+    email: "",
+    password: "",
   });
 
   const handleChange = (e) => {
@@ -19,14 +19,20 @@ export default function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // 🔴 OLD DEMO LOGIN (NO BACKEND)
+    // Dummy login (replace with API later)
     if (
       formData.email === "masangariramya@gmail.com" &&
       formData.password === "Ramya@123"
     ) {
-      localStorage.setItem("isLoggedIn", true);
-      alert("Login Successful");
+      localStorage.setItem("token", res.data.token);
+localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("token", "dummy-token-123");
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ email: formData.email, role: "admin" })
+      );
 
+      alert("Login Successful");
       navigate("/");
     } else {
       alert("Invalid Email or Password");
@@ -68,7 +74,7 @@ export default function Login() {
   );
 }
 
-/* ================= STYLES ================= */
+/* ============== STYLES ============== */
 
 const styles = {
   container: {
