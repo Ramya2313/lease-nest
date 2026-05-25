@@ -5,7 +5,6 @@ const jwt = require("jsonwebtoken");
 
 // ROUTES
 const bookingRoutes = require("./routes/bookingRoutes");
-const notificationRoutes = require("./routes/notificationRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
@@ -46,12 +45,12 @@ initTables(db);
 // ================= ROUTES =================
 // IMPORTANT: pass db ONLY ONCE STYLE
 app.use("/api/bookings", bookingRoutes(db));
-app.use("/api/notifications", notificationRoutes(db));
 app.use("/api/payments", paymentRoutes(db));
 app.use("/api/admin", adminRoutes(db));
 app.use("/api/maintenance", maintenanceRoutes(db));
 app.use("/api/rentals", rentalRoutes(db));
 app.use("/api/auth", authRoutes);
+
 // ================= SAMPLE DATA =================
 db.get("SELECT COUNT(*) AS count FROM properties", (err, row) => {
   if (!err && row.count === 0) {
