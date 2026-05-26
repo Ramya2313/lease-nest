@@ -19,17 +19,17 @@ export default function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // Dummy login (replace with API later)
     if (
       formData.email === "masangariramya@gmail.com" &&
       formData.password === "Ramya@123"
     ) {
-      localStorage.setItem("token", res.data.token);
-localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("token", "dummy-token-123");
       localStorage.setItem(
         "user",
-        JSON.stringify({ email: formData.email, role: "admin" })
+        JSON.stringify({
+          email: formData.email,
+          role: "admin",
+        })
       );
 
       alert("Login Successful");
@@ -74,8 +74,6 @@ localStorage.setItem("user", JSON.stringify(res.data.user));
   );
 }
 
-/* ============== STYLES ============== */
-
 const styles = {
   container: {
     height: "100vh",
@@ -84,7 +82,6 @@ const styles = {
     alignItems: "center",
     background: "#f5f5f5",
   },
-
   form: {
     width: "350px",
     background: "#fff",
@@ -93,7 +90,6 @@ const styles = {
     boxShadow: "0 0 10px rgba(0,0,0,0.1)",
     textAlign: "center",
   },
-
   input: {
     width: "100%",
     padding: "12px",
@@ -101,7 +97,6 @@ const styles = {
     border: "1px solid #ccc",
     borderRadius: "5px",
   },
-
   button: {
     width: "100%",
     padding: "12px",
